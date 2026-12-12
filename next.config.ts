@@ -1,8 +1,9 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 import fs from 'node:fs';
 import path from 'node:path';
 
-/** 版本号以 package.json 为单一来源，构建时注入 process.env.APP_VERSION（/api/status 使用） */
+/** Version comes from package.json only; injected at build time as APP_VERSION (used by /api/status) */
 function readAppVersion(): string {
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')) as {
@@ -15,13 +16,16 @@ function readAppVersion(): string {
 }
 
 const nextConfig: NextConfig = {
-  // standalone 输出仅供 Docker 镜像构建使用（DOCKER_BUILD=1）；
-  // 本地 next start 在 standalone 模式下不受支持，故按环境切换
+  // standalone output is only used by the Docker image (DOCKER_BUILD=1);
+  // local `next start` is unsupported in standalone mode, so switch on the env
   output: process.env.DOCKER_BUILD === '1' ? 'standalone' : undefined,
   reactStrictMode: true,
   env: { APP_VERSION: readAppVersion() },
-  // 采集站/豆瓣等上游地址在运行时由用户配置，构建期无法枚举，关闭图片优化改用 <img>
+  // Upstream hosts (scraper sites, Douban) are user-configured at runtime and
+  // cannot be enumerated at build time, so image optimisation is off and <img> is used
   images: { unoptimized: true },
 };
 
-export default nextConfig;
+const withNextIntl = createNextIntlPlugin();
+
+export default withNextIntl(nextConfig);

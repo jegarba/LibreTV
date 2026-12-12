@@ -30,6 +30,7 @@ import { copyToClipboard } from '@/lib/clipboard';
 import { useAuth } from './auth';
 import { api } from '@/lib/client-api';
 import { AUTO_REFRESH_MAX_FAIL_STREAK, syncSourceSubscription } from '@/lib/subscription-sync';
+import { LocaleSwitcher } from './locale-switcher';
 import {
   DOUBAN_NAME_MAX_LENGTH,
   DOUBAN_TAG_MAX_LENGTH,
@@ -47,7 +48,7 @@ import { buildTvboxConfig } from '@/lib/tvbox-export';
  */
 
 type PrimaryTab = 'sources' | 'prefs' | 'data';
-type SecondaryTab = 'vod' | 'live' | 'subs' | 'playback' | 'image' | 'home' | 'io';
+type SecondaryTab = 'vod' | 'live' | 'subs' | 'playback' | 'image' | 'home' | 'language' | 'io';
 
 const PRIMARY_TABS: { id: PrimaryTab; label: string; icon: IconName }[] = [
   { id: 'sources', label: '源管理', icon: 'link' },
@@ -65,6 +66,7 @@ const SECONDARY_TABS: Record<PrimaryTab, { id: SecondaryTab; label: string }[]> 
     { id: 'playback', label: '播放与过滤' },
     { id: 'image', label: '封面图加载' },
     { id: 'home', label: '首页与内容' },
+    { id: 'language', label: '界面语言' },
   ],
   data: [{ id: 'io', label: '配置导入导出' }],
 };
@@ -144,6 +146,7 @@ export function SourceManagerDrawer({ open, onClose }: { open: boolean; onClose:
       {current === 'playback' && <PlaybackPanel />}
       {current === 'image' && <ImagePanel />}
       {current === 'home' && <HomePanel />}
+      {current === 'language' && <LanguagePanel />}
       {current === 'subs' && <SourceSubscriptions />}
       {current === 'io' && <ConfigIoPanel />}
     </Drawer>
@@ -564,6 +567,15 @@ function VodSourceRow({
 }
 
 // —— 偏好设置面板 ——
+
+function LanguagePanel() {
+  return (
+    <section>
+      <SectionTitle title="界面语言" hint="立即生效，保存在本设备" />
+      <LocaleSwitcher />
+    </section>
+  );
+}
 
 function PlaybackPanel() {
   const store = useAppStore();
