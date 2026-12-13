@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { api } from '@/lib/client-api';
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
@@ -15,7 +16,7 @@ import {
 import { mergeRecommendationPages, nextRecommendationOffset, RECOMMEND_PAGE_SIZE } from '@/lib/recommendation-pages';
 import { DoubanCard } from './video-card';
 
-const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+const WEEKDAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
 /** 首页推荐区：数据源由设置决定（豆瓣热门 / Bangumi 新番放送 / 影视热榜），二选一展示 */
 export function RecommendSection({ onPick }: { onPick: (title: string) => void }) {
@@ -34,6 +35,7 @@ export function RecommendSection({ onPick }: { onPick: (title: string) => void }
  * 空页/完全重复页停止；下一页失败时保留现有卡片，用户可以重试。
  */
 function DoubanView({ onPick }: { onPick: (title: string) => void }) {
+  const t = useTranslations('recommend');
   const rawCategories = useAppStore((s) => s.doubanCategories);
   // 编辑中的空名称/空标签条目不会进入首页；填完即自动生效
   const categories = useMemo(() => normalizeDoubanCategories(rawCategories), [rawCategories]);
@@ -94,16 +96,16 @@ function DoubanView({ onPick }: { onPick: (title: string) => void }) {
   };
 
   return (
-    <section aria-label="影视推荐">
+    <section aria-label={t('sectionAria')}>
       {!custom && (
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <div className="flex bg-chip rounded-lg p-0.5">
               <TypeButton active={type === 'movie'} onClick={() => switchType('movie')}>
-                电影
+                {t('movies')}
               </TypeButton>
               <TypeButton active={type === 'tv'} onClick={() => switchType('tv')}>
-                剧集
+                {t('shows')}
               </TypeButton>
             </div>
           </div>
@@ -144,13 +146,13 @@ function DoubanView({ onPick }: { onPick: (title: string) => void }) {
 
       {query.isError && items.length === 0 ? (
         <div className="text-center text-sm text-faint py-8">
-          <p>推荐内容加载失败</p>
-          <button className="btn-ghost btn-sm mt-2" onClick={() => void query.refetch()}>重试</button>
+          <p>{t('loadFailed')}</p>
+          <button className="btn-ghost btn-sm mt-2" onClick={() => void query.refetch()}>{t('retry')}</button>
         </div>
       ) : query.isLoading ? (
         <GridSkeleton />
       ) : items.length === 0 ? (
-        <p className="text-center text-sm text-faint py-8">该分类暂无推荐内容</p>
+        <p className="text-center text-sm text-faint py-8">{t('empty')}</p>
       ) : (
         <div data-recommendation-grid className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5">
           {items.map((item) => (
@@ -161,16 +163,16 @@ function DoubanView({ onPick }: { onPick: (title: string) => void }) {
       {items.length > 0 && (
         <div ref={loadMoreRef} data-recommendation-more className="text-center text-sm text-muted py-6">
           {query.isFetchingNextPage ? (
-            <p role="status">正在加载更多推荐...</p>
+            <p role="status">{t('loadingMore')}</p>
           ) : query.isFetchNextPageError ? (
             <div role="status">
-              <p>加载更多失败，已加载内容仍可浏览</p>
-              <button className="btn-ghost btn-sm mt-2" onClick={() => void query.fetchNextPage({ cancelRefetch: false })}>重试加载更多</button>
+              <p>{t('loadMoreFailed')}</p>
+              <button className="btn-ghost btn-sm mt-2" onClick={() => void query.fetchNextPage({ cancelRefetch: false })}>{t('retryLoadMore')}</button>
             </div>
           ) : query.hasNextPage ? (
-            <button className="btn-ghost btn-sm" onClick={() => void query.fetchNextPage({ cancelRefetch: false })}>加载更多</button>
+            <button className="btn-ghost btn-sm" onClick={() => void query.fetchNextPage({ cancelRefetch: false })}>{t('loadMore')}</button>
           ) : (
-            <p role="status">已显示全部 {items.length} 部推荐</p>
+            <p role="status">{t('allShown', { count: items.length })}</p>
           )}
         </div>
       )}
@@ -180,6 +182,7 @@ function DoubanView({ onPick }: { onPick: (title: string) => void }) {
 
 /** Bangumi 每日放送：星期筛选，一次拉全量无分页 */
 function BangumiView({ onPick }: { onPick: (title: string) => void }) {
+  const t = useTranslations('recommend');
   const [weekday, setWeekday] = useState<number | 'all'>('all');
 
   const query = useQuery({
@@ -195,20 +198,20 @@ function BangumiView({ onPick }: { onPick: (title: string) => void }) {
   }
 
   return (
-    <section aria-label="新番放送推荐">
+    <section aria-label={t('sectionAria')}>
       <div className="flex flex-wrap gap-1.5 mb-4">
         <ChipButton active={weekday === 'all'} onClick={() => setWeekday('all')}>
-          全部
+          {t('all')}
         </ChipButton>
-        {WEEKDAYS.map((name, i) => (
-          <ChipButton key={name} active={weekday === i + 1} onClick={() => setWeekday(i + 1)}>
-            {name}
+        {WEEKDAY_KEYS.map((key, i) => (
+          <ChipButton key={key} active={weekday === i + 1} onClick={() => setWeekday(i + 1)}>
+            {t(`weekday.${key}`)}
           </ChipButton>
         ))}
       </div>
 
       {query.isError ? (
-        <p className="text-center text-sm text-faint py-8">推荐内容加载失败，可稍后重试或在设置中关闭</p>
+        <p className="text-center text-sm text-faint py-8">{t('loadFailedHint')}</p>
       ) : query.isLoading ? (
         <GridSkeleton />
       ) : (
@@ -223,17 +226,18 @@ function BangumiView({ onPick }: { onPick: (title: string) => void }) {
 }
 
 const HOT_LISTS = [
-  { id: 'douban_movie_weekly', label: '电影周榜' },
-  { id: 'douban_tv_chinese', label: '国产剧周榜' },
-  { id: 'douban_tv_global', label: '海外剧周榜' },
-  { id: 'douban_show_chinese', label: '国内综艺' },
-  { id: 'douban_show_global', label: '海外综艺' },
-  { id: 'baidu_teleplay', label: '百度热播剧' },
-];
+  { id: 'douban_movie_weekly', key: 'hotMovieWeekly' },
+  { id: 'douban_tv_chinese', key: 'hotTvChinese' },
+  { id: 'douban_tv_global', key: 'hotTvGlobal' },
+  { id: 'douban_show_chinese', key: 'hotShowChinese' },
+  { id: 'douban_show_global', key: 'hotShowGlobal' },
+  { id: 'baidu_teleplay', key: 'hotBaiduTeleplay' },
+] as const;
 
 /** 影视热榜（60s API）：豆瓣五个周榜 + 百度热播剧，chips 切换 */
 function HotListView({ onPick }: { onPick: (title: string) => void }) {
-  const [listId, setListId] = useState(HOT_LISTS[0].id);
+  const t = useTranslations('recommend');
+  const [listId, setListId] = useState<string>(HOT_LISTS[0].id);
 
   const query = useQuery({
     queryKey: ['hot-list', listId],
@@ -243,17 +247,17 @@ function HotListView({ onPick }: { onPick: (title: string) => void }) {
   const items = query.data?.items ?? [];
 
   return (
-    <section aria-label="影视榜单推荐">
+    <section aria-label={t('sectionAria')}>
       <div className="flex flex-wrap gap-1.5 mb-4">
         {HOT_LISTS.map((l) => (
           <ChipButton key={l.id} active={listId === l.id} onClick={() => setListId(l.id)}>
-            {l.label}
+            {t(l.key)}
           </ChipButton>
         ))}
       </div>
 
       {query.isError ? (
-        <p className="text-center text-sm text-faint py-8">推荐内容加载失败，可稍后重试或在设置中关闭</p>
+        <p className="text-center text-sm text-faint py-8">{t('loadFailedHint')}</p>
       ) : query.isLoading ? (
         <GridSkeleton />
       ) : (

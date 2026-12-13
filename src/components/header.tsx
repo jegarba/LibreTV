@@ -10,9 +10,12 @@ import { requestShowDownloadManager } from './download-manager';
 import { Icon, type IconName } from './icon';
 import { SearchHistoryDropdown, useSearchHistory } from './search-history';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
 /** 顶部导航：Logo、搜索框（首页外）、历史、设置 */
 export function Header({ showSearch = false }: { showSearch?: boolean }) {
+  const t = useTranslations('nav');
+  const tSearch = useTranslations('search');
   const router = useRouter();
   const pathname = usePathname();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -44,7 +47,7 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
     <>
       <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur border-b border-line">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center gap-2 sm:gap-3">
-          <Link href="/" aria-label="LibreTV 首页" className="flex items-center shrink-0">
+          <Link href="/" aria-label={t('home')} className="flex items-center shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icons/icon-512.png" alt="LibreTV" className="w-7 h-7 rounded-lg" />
           </Link>
@@ -65,8 +68,8 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
                     searchHistory.visible &&
                       'rounded-b-none border-accent border-b-line bg-surface-raised focus-visible:ring-0'
                   )}
-                  aria-label="搜索影片"
-                  placeholder="搜索影片..."
+                  aria-label={tSearch('placeholder')}
+                  placeholder={`${tSearch('placeholder')}...`}
                   value={query}
                   maxLength={100}
                   onChange={(e) => {
@@ -105,19 +108,19 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
           {/* 桌面 / 平板：完整导航 */}
           <nav className="hidden sm:flex items-center gap-1 ml-auto">
             <HeaderLink href="/live" active={pathname === '/live'}>
-              直播
+              {t('live')}
             </HeaderLink>
             <HeaderLink href="/about" active={pathname === '/about'}>
-              关于
+              {t('about')}
             </HeaderLink>
             <ThemeToggle />
-            <IconButton label="观看历史" onClick={() => setHistoryOpen(true)}>
+            <IconButton label={t('history')} onClick={() => setHistoryOpen(true)}>
               <Icon name="clock" />
             </IconButton>
-            <IconButton label="下载管理" onClick={requestShowDownloadManager}>
+            <IconButton label={t('downloads')} onClick={requestShowDownloadManager}>
               <Icon name="download" />
             </IconButton>
-            <IconButton label="设置" onClick={() => setSettingsOpen(true)}>
+            <IconButton label={t('settings')} onClick={() => setSettingsOpen(true)}>
               <Icon name="gear" />
             </IconButton>
           </nav>
@@ -126,7 +129,7 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
           <div className="sm:hidden flex items-center gap-1 shrink-0">
             {/* 与菜单项一致：打开抽屉前先收起菜单，否则关掉设置后汉堡菜单还摊在那儿 */}
             <IconButton
-              label="设置"
+              label={t('settings')}
               onClick={() => {
                 closeMenu();
                 setSettingsOpen(true);
@@ -135,7 +138,7 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
               <Icon name="gear" />
             </IconButton>
             <IconButton
-              label={menuOpen ? '关闭菜单' : '打开菜单'}
+              label={menuOpen ? t('closeMenu') : t('openMenu')}
               expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
             >
@@ -147,16 +150,16 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
         {/* 手机折叠菜单：链接 + 次要操作；点任一项后自动收起 */}
         {menuOpen && (
           <nav
-            aria-label="主菜单"
+            aria-label={t('mainMenu')}
             className="sm:hidden border-t border-line bg-surface/95 backdrop-blur px-3 py-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] animate-fade-in"
           >
             {/* 直播页顶栏有搜索框（<sm 隐藏）：这里补一个入口，进了直播页再搜频道 */}
             <div className="grid grid-cols-2 gap-1.5">
               <MenuRow href="/live" active={pathname === '/live'} icon="bolt" onNavigate={closeMenu}>
-                直播
+                {t('live')}
               </MenuRow>
               <MenuRow href="/about" active={pathname === '/about'} icon="alert" onNavigate={closeMenu}>
-                关于
+                {t('about')}
               </MenuRow>
               <MenuAction
                 icon="clock"
@@ -165,7 +168,7 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
                   setHistoryOpen(true);
                 }}
               >
-                观看历史
+                {t('history')}
               </MenuAction>
               <MenuAction
                 icon="download"
@@ -174,11 +177,11 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
                   requestShowDownloadManager();
                 }}
               >
-                下载管理
+                {t('downloads')}
               </MenuAction>
             </div>
             <div className="mt-1.5 flex items-center justify-between rounded-lg bg-chip px-3 py-2">
-              <span className="text-xs text-muted">外观主题</span>
+              <span className="text-xs text-muted">{t('theme')}</span>
               <ThemeToggle />
             </div>
           </nav>

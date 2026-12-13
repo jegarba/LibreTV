@@ -31,6 +31,7 @@ import { useAuth } from './auth';
 import { api } from '@/lib/client-api';
 import { AUTO_REFRESH_MAX_FAIL_STREAK, syncSourceSubscription } from '@/lib/subscription-sync';
 import { LocaleSwitcher } from './locale-switcher';
+import { useTranslations } from 'next-intl';
 import {
   DOUBAN_NAME_MAX_LENGTH,
   DOUBAN_TAG_MAX_LENGTH,
@@ -50,30 +51,31 @@ import { buildTvboxConfig } from '@/lib/tvbox-export';
 type PrimaryTab = 'sources' | 'prefs' | 'data';
 type SecondaryTab = 'vod' | 'live' | 'subs' | 'playback' | 'image' | 'home' | 'language' | 'io';
 
-const PRIMARY_TABS: { id: PrimaryTab; label: string; icon: IconName }[] = [
-  { id: 'sources', label: '源管理', icon: 'link' },
-  { id: 'prefs', label: '偏好设置', icon: 'gear' },
-  { id: 'data', label: '数据', icon: 'download' },
+const PRIMARY_TABS: { id: PrimaryTab; labelKey: string; icon: IconName }[] = [
+  { id: 'sources', labelKey: 'tabSources', icon: 'link' },
+  { id: 'prefs', labelKey: 'tabPrefs', icon: 'gear' },
+  { id: 'data', labelKey: 'tabData', icon: 'download' },
 ];
 
-const SECONDARY_TABS: Record<PrimaryTab, { id: SecondaryTab; label: string }[]> = {
+const SECONDARY_TABS: Record<PrimaryTab, { id: SecondaryTab; labelKey: string }[]> = {
   sources: [
-    { id: 'vod', label: '点播源' },
-    { id: 'live', label: '直播源' },
-    { id: 'subs', label: '数据源订阅' },
+    { id: 'vod', labelKey: 'subVod' },
+    { id: 'live', labelKey: 'subLive' },
+    { id: 'subs', labelKey: 'subSubs' },
   ],
   prefs: [
-    { id: 'playback', label: '播放与过滤' },
-    { id: 'image', label: '封面图加载' },
-    { id: 'home', label: '首页与内容' },
-    { id: 'language', label: '界面语言' },
+    { id: 'playback', labelKey: 'subPlayback' },
+    { id: 'image', labelKey: 'subImage' },
+    { id: 'home', labelKey: 'subHome' },
+    { id: 'language', labelKey: 'subLanguage' },
   ],
-  data: [{ id: 'io', label: '配置导入导出' }],
+  data: [{ id: 'io', labelKey: 'subIo' }],
 };
 
 const TAB_STORAGE_KEY = 'libretv-settings-tab';
 
 export function SourceManagerDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useTranslations('settings.panel');
   const [primary, setPrimary] = useState<PrimaryTab>('sources');
   const [secondary, setSecondary] = useState<Record<PrimaryTab, SecondaryTab>>({
     sources: 'vod',
@@ -122,20 +124,26 @@ export function SourceManagerDrawer({ open, onClose }: { open: boolean; onClose:
     <Drawer
       open={open}
       onClose={onClose}
-      title="设置"
+      title={t('title')}
       resetScrollKey={current}
       mobileFull
       subheader={
         <div className="space-y-2">
-          <TabRow tabs={PRIMARY_TABS} value={primary} onChange={setPrimary} variant="primary" ariaLabel="设置分类" />
+          <TabRow
+            tabs={PRIMARY_TABS.map((tab) => ({ ...tab, label: t(tab.labelKey) }))}
+            value={primary}
+            onChange={setPrimary}
+            variant="primary"
+            ariaLabel={t('tabsAria')}
+          />
           {/* 分组下只有一项时无需二级导航，直接展示该面板 */}
           {SECONDARY_TABS[primary].length > 1 && (
             <TabRow
-              tabs={SECONDARY_TABS[primary]}
+              tabs={SECONDARY_TABS[primary].map((tab) => ({ ...tab, label: t(tab.labelKey) }))}
               value={current}
               onChange={(id) => setSecondary((prev) => ({ ...prev, [primary]: id }))}
               variant="secondary"
-              ariaLabel="设置项"
+              ariaLabel={t('itemsAria')}
             />
           )}
         </div>
@@ -175,7 +183,10 @@ function TabRow<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={cn('flex w-full gap-1', variant === 'primary' && 'p-0.5 bg-chip rounded-lg')}
+      className={cn(
+        'flex w-full gap-1',
+        variant === 'primary' ? 'p-0.5 bg-chip rounded-lg' : 'overflow-x-auto scrollbar-none'
+      )}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') {
           e.preventDefault();
@@ -194,22 +205,24 @@ function TabRow<T extends string>({
             role="tab"
             aria-selected={active}
             className={cn(
-              // 两级导航都等宽撑满一行（原先二级按内容宽度、超宽才横滚，与一级不一致）
-              'flex-1 min-w-0 inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md transition-colors',
+              // Primary tabs share the row equally and truncate; secondary tabs size to
+              // their label and scroll, because translated labels are much longer than
+              // the Chinese ones and would otherwise overlap.
+              'inline-flex items-center justify-center gap-1 rounded-md transition-colors',
               variant === 'primary'
                 ? cn(
-                    'px-2 py-1.5 text-xs',
+                    'flex-1 min-w-0 px-2 py-1.5 text-xs',
                     active ? 'bg-surface-raised text-accent font-medium shadow-sm' : 'text-muted hover:text-content'
                   )
                 : cn(
-                    'px-2.5 py-1 text-xs',
+                    'shrink-0 px-2.5 py-1 text-xs whitespace-nowrap',
                     active ? 'bg-accent/10 text-accent font-medium' : 'text-muted hover:text-content hover:bg-hover'
                   )
             )}
             onClick={() => onChange(t.id)}
           >
-            {t.icon && <Icon name={t.icon} className="w-3.5 h-3.5" />}
-            {t.label}
+            {t.icon && <Icon name={t.icon} className="w-3.5 h-3.5 shrink-0" />}
+            <span className={variant === 'primary' ? 'truncate' : undefined}>{t.label}</span>
           </button>
         );
       })}
@@ -222,15 +235,16 @@ function TabRow<T extends string>({
 type VodFilter = 'all' | 'enabled' | 'disabled' | 'sub' | 'manual';
 
 // 与直播源面板保持同一组筛选项与顺序：先状态（已启用 / 已停用），后来源（来自订阅 / 手动添加）
-const VOD_FILTERS: { id: VodFilter; label: string }[] = [
-  { id: 'all', label: '全部' },
-  { id: 'enabled', label: '已启用' },
-  { id: 'disabled', label: '已停用' },
-  { id: 'sub', label: '来自订阅' },
-  { id: 'manual', label: '手动添加' },
+const VOD_FILTERS: { id: VodFilter; labelKey: string }[] = [
+  { id: 'all', labelKey: 'filterAll' },
+  { id: 'enabled', labelKey: 'filterEnabled' },
+  { id: 'disabled', labelKey: 'filterDisabled' },
+  { id: 'sub', labelKey: 'filterSub' },
+  { id: 'manual', labelKey: 'filterManual' },
 ];
 
 function VodSourcesPanel() {
+  const t = useTranslations('settings.panel');
   const store = useAppStore();
   const { toast } = useToast();
   const [editing, setEditing] = useState<string | null>(null);
@@ -269,7 +283,7 @@ function VodSourcesPanel() {
     const eligible = filtered.filter((s) => !(s.isAdult && store.yellowFilter)).map((s) => s.key);
     const skipped = filtered.length - eligible.length;
     store.setSelectedKeys([...new Set([...store.selectedKeys, ...eligible])]);
-    if (skipped > 0) toast(`已启用 ${eligible.length} 个；${skipped} 个成人源因过滤开启被跳过`, 'info');
+    if (skipped > 0) toast(t('enabledSkipped', { count: eligible.length, skipped }), 'info');
   };
 
   const runAll = async () => {
@@ -279,7 +293,7 @@ function VodSourcesPanel() {
     }
     const result = await probe(filtered.map((s) => ({ key: s.key, url: s.url })));
     if (!result) return; // 被取消则无汇总
-    toast(`测活完成：${result.ok}/${result.total} 个可用`, result.ok === result.total ? 'success' : 'info');
+    toast(t('probeDone', { ok: result.ok, total: result.total }), result.ok === result.total ? 'success' : 'info');
   };
 
   /** 一键恢复被自动停用的源（仅「已停用」筛选下提供） */
@@ -287,7 +301,7 @@ function VodSourcesPanel() {
     const keys = filtered.filter((s) => isSourceDisabled(store, s.key)).map((s) => s.key);
     if (keys.length === 0) return;
     keys.forEach((k) => useAppStore.getState().clearSourceHealth(k));
-    toast(`已恢复 ${keys.length} 个源`, 'success');
+    toast(t('restoredCount', { count: keys.length }), 'success');
   };
 
   const empty = store.envSources.length === 0 && store.customAPIs.length === 0;
@@ -295,12 +309,19 @@ function VodSourcesPanel() {
   return (
     <section>
       <SectionTitle
-        title="点播源"
-        hint={empty ? undefined : `共 ${all.length} 个 · 已启用 ${all.filter((s) => store.selectedKeys.includes(s.key)).length}`}
+        title={t('vodTitle')}
+        hint={
+          empty
+            ? undefined
+            : t('vodHint', {
+                total: all.length,
+                enabled: all.filter((s) => store.selectedKeys.includes(s.key)).length,
+              })
+        }
         extra={
           <button className="btn-primary btn-sm" onClick={() => setEditing('__new__')}>
             <Icon name="plus" className="w-3.5 h-3.5" />
-            添加 API
+            {t('vodAdd')}
           </button>
         }
       />
@@ -317,18 +338,18 @@ function VodSourcesPanel() {
       {empty && editing !== '__new__' ? (
         <EmptyState
           icon="link"
-          title="还没有添加任何点播源"
-          description="添加一个 Apple CMS 采集站 API 即可开始搜索影片；也可到「数据源订阅」一次导入点播源与直播源"
+          title={t('vodEmptyTitle')}
+          description={t('vodEmptyDesc')}
           action={
             <button className="btn-primary btn-sm" onClick={() => setEditing('__new__')}>
-              添加第一个点播源
+              {t('vodEmptyCta')}
             </button>
           }
         />
       ) : (
         <>
           <div className="space-y-2 mb-3">
-            <SearchInput value={query} onChange={setQuery} placeholder="搜索名称或地址" />
+            <SearchInput value={query} onChange={setQuery} placeholder={t('searchPlaceholder')} />
             <div className="flex flex-wrap items-center gap-1">
               {VOD_FILTERS.map((f) => (
                 <button
@@ -340,26 +361,26 @@ function VodSourcesPanel() {
                   onClick={() => setFilter(f.id)}
                   aria-pressed={filter === f.id}
                 >
-                  {f.label}
+                  {t(f.labelKey)}
                 </button>
               ))}
-              <span className="ml-auto text-[11px] text-faint">显示 {filtered.length} 个</span>
+              <span className="ml-auto text-[11px] text-faint">{t('showing', { count: filtered.length })}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button className="btn-ghost btn-sm" onClick={toggleAll} disabled={filtered.length === 0}>
-                {allSelected ? '全部停用' : '全部启用'}
+                {allSelected ? t('disableAll') : t('enableAll')}
               </button>
               <button
                 className="btn-ghost btn-sm"
                 onClick={runAll}
                 disabled={filtered.length === 0}
               >
-                {isProbing ? '取消测活' : '批量测活'}
+                {isProbing ? t('cancelProbe') : t('probeAll')}
               </button>
               {/* 查看「已停用」时提供一键恢复，省去逐个点击 */}
               {filter === 'disabled' && (
                 <button className="btn-ghost btn-sm" onClick={restoreAll} disabled={filtered.length === 0}>
-                  全部恢复
+                  {t('restoreAll')}
                 </button>
               )}
             </div>
@@ -372,18 +393,18 @@ function VodSourcesPanel() {
                   />
                 </div>
                 <span className="tabular-nums shrink-0">
-                  {progress.done}/{progress.total} · 可用 {progress.ok}
+                  {t('progress', { done: progress.done, total: progress.total, ok: progress.ok })}
                   {formatEta(progress.done, progress.total, progress.startedAt)}
                 </span>
                 <button className="btn-ghost btn-sm shrink-0" onClick={cancel}>
-                  取消
+                  {t('cancel')}
                 </button>
               </div>
             )}
           </div>
 
           {filtered.length === 0 ? (
-            <EmptyState variant="plain" title="没有符合条件的源" />
+            <EmptyState variant="plain" title={t('noMatch')} />
           ) : (
             <ul className="space-y-2">
               {filtered.map((source) => (
@@ -569,50 +590,52 @@ function VodSourceRow({
 // —— 偏好设置面板 ——
 
 function LanguagePanel() {
+  const t = useTranslations('settings.panel');
   return (
     <section>
-      <SectionTitle title="界面语言" hint="立即生效，保存在本设备" />
+      <SectionTitle title={t('langTitle')} hint={t('langHint')} />
       <LocaleSwitcher />
     </section>
   );
 }
 
 function PlaybackPanel() {
+  const t = useTranslations('settings.panel');
   const store = useAppStore();
   const { toast } = useToast();
   const [clearMarksOpen, setClearMarksOpen] = useState(false);
   const markCount = Object.keys(store.skipMarks).length;
   return (
     <section>
-      <SectionTitle title="播放与过滤" />
+      <SectionTitle title={t('playbackTitle')} />
       <div className="space-y-3">
         <ToggleRow
-          label="广告切片过滤"
-          description="剔除播放列表中的广告分片段落（按分片 URL 特征、片头插入与长片间超短中插识别，不动 DISCONTINUITY 时间轴）"
+          label={t('adFilter')}
+          description={t('adFilterDesc')}
           checked={store.adFilter}
           onChange={(v) => store.updateSettings({ adFilter: v })}
         />
         <ToggleRow
-          label="自动连播"
-          description="单集播放结束后自动播放下一集"
+          label={t('autoNext')}
+          description={t('autoNextDesc')}
           checked={store.autoplayNext}
           onChange={(v) => store.updateSettings({ autoplayNext: v })}
         />
         <ToggleRow
-          label="自动跳过片段"
-          description="命中片头/中段标记时跳到片段末尾，命中片尾标记时结束本集（是否连播下一集由「自动连播」决定）；关闭后三类都只显示跳过按钮（标记在播放页「跳过标记」中设置）"
+          label={t('autoSkip')}
+          description={t('autoSkipDesc')}
           checked={store.autoSkipSegments}
           onChange={(v) => store.updateSettings({ autoSkipSegments: v })}
         />
         <ToggleRow
-          label="音量增强"
-          description="音量拉到 100% 仍偏小时用：经 Web Audio 增益链把输出再放大约 1.8 倍并软限幅防破音。增益与音量滑块相乘，会让所有档位的响度整体抬高，故默认关闭。跨域直连且未开启 CORS 的直播流受浏览器限制不生效（走代理或 hls.js 的源正常）"
+          label={t('volumeBoost')}
+          description={t('volumeBoostDesc')}
           checked={store.volumeBoost}
           onChange={(v) => store.updateSettings({ volumeBoost: v })}
         />
         <ToggleRow
-          label="底部细进度条"
-          description="控制栏收起后，在画面底边常驻一条 3px 进度线，不开控件也能瞄一眼进度。关闭后鼠标移开即完全隐藏（全屏观影不留任何控件），需要看进度时把鼠标移回画面即可"
+          label={t('miniBar')}
+          description={t('miniBarDesc')}
           checked={store.miniProgressBar}
           onChange={(v) => store.updateSettings({ miniProgressBar: v })}
         />
@@ -621,11 +644,11 @@ function PlaybackPanel() {
       {markCount > 0 && (
         <div className="flex items-center justify-between gap-3 pt-3 mt-3 border-t border-line">
           <div className="min-w-0">
-            <div className="text-sm text-content">跳过片段标记</div>
-            <div className="text-xs text-faint">已记录 {markCount} 部；在播放页「跳过标记」中设置，可逐剧关闭</div>
+            <div className="text-sm text-content">{t('marksTitle')}</div>
+            <div className="text-xs text-faint">{t('marksHint', { count: markCount })}</div>
           </div>
           <button className="btn-ghost btn-sm shrink-0" onClick={() => setClearMarksOpen(true)}>
-            清除全部
+            {t('clearMarks')}
           </button>
         </div>
       )}
@@ -633,14 +656,14 @@ function PlaybackPanel() {
       <ConfirmDialog
         open={clearMarksOpen}
         danger
-        title="清除全部跳过片段？"
-        message={`将删除已记录的 ${markCount} 部剧的跳过片段，之后播放不再自动跳过；可重新在播放页标记。`}
-        confirmLabel="清除全部"
+        title={t('clearMarksTitle')}
+        message={t('clearMarksMessage', { count: markCount })}
+        confirmLabel={t('clearMarks')}
         onCancel={() => setClearMarksOpen(false)}
         onConfirm={() => {
           store.clearAllSkipMarks();
           setClearMarksOpen(false);
-          toast('已清除全部跳过片段标记', 'success');
+          toast(t('marksCleared'), 'success');
         }}
       />
 
@@ -651,6 +674,7 @@ function PlaybackPanel() {
 
 /** 片段缓存：开启/关闭 + 用量展示 + 清理（数据在浏览器本地，独立于配置导出） */
 function VideoCachePanel() {
+  const t = useTranslations('settings.panel');
   const [enabled, setEnabled] = useState(() => loadCacheSettings().enabled);
   const [summary, setSummary] = useState<CacheSummary>({ segments: 0, bytes: 0, episodes: 0 });
   const [clearing, setClearing] = useState(false);
@@ -672,8 +696,8 @@ function VideoCachePanel() {
   return (
     <div className="space-y-3 pt-3 mt-3 border-t border-line">
       <ToggleRow
-        label="片段本地缓存"
-        description="暂停或观看时把后续分片缓存到浏览器本地，二次播放与断网卡顿时直接命中（存储于本机，不计入配置导出）"
+        label={t('cacheTitle')}
+        description={t('cacheDesc')}
         checked={enabled}
         onChange={(v) => {
           const next = saveCacheSettings({ enabled: v });
@@ -682,7 +706,11 @@ function VideoCachePanel() {
       />
       <div className="flex items-center justify-between text-xs text-faint">
         <span>
-          已缓存 {summary.segments} 个分片 · {formatBytes(summary.bytes)} · {summary.episodes} 集
+          {t('cacheSummary', {
+            segments: summary.segments,
+            size: formatBytes(summary.bytes),
+            episodes: summary.episodes,
+          })}
         </span>
         <button
           type="button"
@@ -695,7 +723,7 @@ function VideoCachePanel() {
             setClearing(false);
           }}
         >
-          清理缓存
+          {t('cacheClear')}
         </button>
       </div>
     </div>
@@ -703,12 +731,13 @@ function VideoCachePanel() {
 }
 
 function ImagePanel() {
+  const t = useTranslations('settings.panel');
   const store = useAppStore();
   const mode = store.imageProxyMode;
   const description: Record<'direct' | 'proxy' | 'custom', string> = {
-    direct: '原站直连；豆瓣封面自动换公共镜像，仍失败回退内置代理。最省服务器流量',
-    proxy: '封面优先经本站服务器转发并伪装来源，失败自动回退公共镜像/直连。最稳定，消耗服务器流量',
-    custom: '使用你填写的模板转发封面图',
+    direct: t('imageDirectDesc'),
+    proxy: t('imageProxyDesc'),
+    custom: t('imageCustomDesc'),
   };
   return (
     <section>

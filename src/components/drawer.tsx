@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Icon } from './icon';
+import { useTranslations } from 'next-intl';
 
 /**
  * 通用右侧抽屉骨架：
@@ -70,6 +71,7 @@ export function Drawer({
    */
   mobileFull?: boolean;
 }) {
+  const tCommon = useTranslations('common');
   const [mounted, setMounted] = useState(open);
   const [entered, setEntered] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -259,7 +261,7 @@ export function Drawer({
           <button
             className="p-1.5 rounded-md text-muted hover:text-content hover:bg-hover transition-colors"
             onClick={onClose}
-            aria-label="关闭"
+            aria-label={tCommon('close')}
           >
             <Icon name="close" />
           </button>
