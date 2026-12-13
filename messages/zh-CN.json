@@ -57,7 +57,10 @@
     "closeMenu": "关闭菜单",
     "openMenu": "打开菜单",
     "mainMenu": "主菜单",
-    "theme": "外观主题"
+    "theme": "外观主题",
+    "themeTitle": "主题：{label}，点击切换为{next}",
+    "themeSystemDark": "跟随系统（当前深色）",
+    "themeSystemLight": "跟随系统（当前浅色）"
   },
   "search": {
     "placeholder": "搜索影片",
@@ -290,7 +293,18 @@
       "cacheClear": "清理缓存",
       "imageDirectDesc": "原站直连；豆瓣封面自动换公共镜像，仍失败回退内置代理。最省服务器流量",
       "imageProxyDesc": "封面优先经本站服务器转发并伪装来源，失败自动回退公共镜像/直连。最稳定，消耗服务器流量",
-      "imageCustomDesc": "使用你填写的模板转发封面图"
+      "imageCustomDesc": "使用你填写的模板转发封面图",
+      "sourceFormName": "名称",
+      "sourceFormNameAria": "点播源名称",
+      "sourceFormUrl": "API 地址",
+      "sourceFormUrlPlaceholder": "API 地址，如 https://example.com/api.php/provide/vod",
+      "sourceFormDetail": "详情页地址（可选）",
+      "sourceFormDetailPlaceholder": "详情页地址（可选），如 https://example.com",
+      "sourceFormAdult": "标记为成人内容源（受成人过滤控制）",
+      "sourceFormUpdate": "更新",
+      "sourceFormAdd": "添加",
+      "errNameAndUrl": "请输入 API 名称和链接",
+      "errUrlScheme": "API 链接需以 http:// 或 https:// 开头"
     }
   },
   "player": {

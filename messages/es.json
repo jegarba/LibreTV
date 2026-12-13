@@ -57,7 +57,10 @@
     "closeMenu": "Cerrar menú",
     "openMenu": "Abrir menú",
     "mainMenu": "Menú principal",
-    "theme": "Apariencia"
+    "theme": "Apariencia",
+    "themeTitle": "Tema: {label}. Pulsa para cambiar a {next}",
+    "themeSystemDark": "Sistema (ahora oscuro)",
+    "themeSystemLight": "Sistema (ahora claro)"
   },
   "search": {
     "placeholder": "Buscar películas y series",
@@ -290,7 +293,18 @@
       "cacheClear": "Vaciar caché",
       "imageDirectDesc": "Directo desde el origen; las carátulas de Douban pasan a un espejo público y luego al proxy integrado. Lo más barato en tráfico de servidor.",
       "imageProxyDesc": "Las carátulas pasan primero por este servidor con el referer falseado, y si falla van al espejo público o a directo. Lo más fiable, consume tráfico del servidor.",
-      "imageCustomDesc": "Usa la plantilla que indiques para pasar las carátulas por proxy"
+      "imageCustomDesc": "Usa la plantilla que indiques para pasar las carátulas por proxy",
+      "sourceFormName": "Nombre",
+      "sourceFormNameAria": "Nombre de la fuente",
+      "sourceFormUrl": "Dirección de la API",
+      "sourceFormUrlPlaceholder": "Dirección de la API, ej. https://example.com/api.php/provide/vod",
+      "sourceFormDetail": "Dirección de la ficha (opcional)",
+      "sourceFormDetailPlaceholder": "Dirección de la ficha (opcional), ej. https://example.com",
+      "sourceFormAdult": "Marcar como contenido para adultos (sujeto al filtro de adultos)",
+      "sourceFormUpdate": "Actualizar",
+      "sourceFormAdd": "Añadir",
+      "errNameAndUrl": "Introduce un nombre y una dirección de API",
+      "errUrlScheme": "La dirección de la API debe empezar por http:// o https://"
     }
   },
   "player": {

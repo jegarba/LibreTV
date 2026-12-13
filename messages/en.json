@@ -57,7 +57,10 @@
     "closeMenu": "Close menu",
     "openMenu": "Open menu",
     "mainMenu": "Main menu",
-    "theme": "Appearance"
+    "theme": "Appearance",
+    "themeTitle": "Theme: {label}. Click to switch to {next}",
+    "themeSystemDark": "System (currently dark)",
+    "themeSystemLight": "System (currently light)"
   },
   "search": {
     "placeholder": "Search movies and shows",
@@ -290,7 +293,18 @@
       "cacheClear": "Clear cache",
       "imageDirectDesc": "Direct from the origin; Douban covers fall back to a public mirror, then to the built-in proxy. Cheapest on server traffic.",
       "imageProxyDesc": "Covers go through this server first with a spoofed referer, falling back to the public mirror or direct. Most reliable, costs server traffic.",
-      "imageCustomDesc": "Uses the template you provide to proxy covers"
+      "imageCustomDesc": "Uses the template you provide to proxy covers",
+      "sourceFormName": "Name",
+      "sourceFormNameAria": "Source name",
+      "sourceFormUrl": "API address",
+      "sourceFormUrlPlaceholder": "API address, e.g. https://example.com/api.php/provide/vod",
+      "sourceFormDetail": "Detail page address (optional)",
+      "sourceFormDetailPlaceholder": "Detail page address (optional), e.g. https://example.com",
+      "sourceFormAdult": "Mark as adult content (subject to the adult filter)",
+      "sourceFormUpdate": "Update",
+      "sourceFormAdd": "Add",
+      "errNameAndUrl": "Enter an API name and address",
+      "errUrlScheme": "The API address must start with http:// or https://"
     }
   },
   "player": {

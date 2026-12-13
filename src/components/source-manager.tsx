@@ -1507,6 +1507,7 @@ function SourceForm({
   onCancel: () => void;
   onSubmit: (data: { name: string; url: string; detail?: string; isAdult?: boolean }) => void;
 }) {
+  const t = useTranslations('settings.panel');
   const [name, setName] = useState(initial?.name ?? '');
   const [url, setUrl] = useState(initial?.url ?? '');
   const [detail, setDetail] = useState(initial?.detail ?? '');
@@ -1528,11 +1529,11 @@ function SourceForm({
     const n = name.trim();
     const u = url.trim().replace(/\/+$/, '');
     if (!n || !u) {
-      toast('请输入 API 名称和链接', 'warning');
+      toast(t('errNameAndUrl'), 'warning');
       return;
     }
     if (!validateSourceUrl(u)) {
-      toast('API 链接需以 http:// 或 https:// 开头', 'warning');
+      toast(t('errUrlScheme'), 'warning');
       return;
     }
     onSubmit({ name: n, url: u, detail: detail.trim() || undefined, isAdult });
@@ -1542,22 +1543,22 @@ function SourceForm({
     <div className="space-y-2 border border-line rounded-lg p-3 bg-chip mb-2">
     <input
       className="input w-full"
-      aria-label="点播源名称"
-      placeholder="名称"
+      aria-label={t('sourceFormNameAria')}
+      placeholder={t('sourceFormName')}
       value={name}
       onChange={(e) => setName(e.target.value)}
     />
     <input
       className="input w-full"
-      aria-label="API 地址"
-      placeholder="API 地址，如 https://example.com/api.php/provide/vod"
+      aria-label={t('sourceFormUrl')}
+      placeholder={t('sourceFormUrlPlaceholder')}
       value={url}
       onChange={(e) => setUrl(e.target.value)}
     />
     <input
       className="input w-full"
-      aria-label="详情页地址（可选）"
-      placeholder="详情页地址（可选），如 https://example.com"
+      aria-label={t('sourceFormDetail')}
+      placeholder={t('sourceFormDetailPlaceholder')}
       value={detail}
       onChange={(e) => setDetail(e.target.value)}
     />
@@ -1568,14 +1569,14 @@ function SourceForm({
           checked={isAdult}
           onChange={(e) => setIsAdult(e.target.checked)}
         />
-        标记为成人内容源（受成人过滤控制）
+        {t('sourceFormAdult')}
       </label>
       <div className="flex gap-2 justify-end">
         <button className="btn-ghost btn-sm" onClick={onCancel}>
-          取消
+          {t('cancel')}
         </button>
         <button className="btn-primary btn-sm" onClick={submit}>
-          {initial ? '更新' : '添加'}
+          {initial ? t('sourceFormUpdate') : t('sourceFormAdd')}
         </button>
       </div>
     </div>
